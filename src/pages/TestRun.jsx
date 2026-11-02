@@ -60,6 +60,10 @@ function Runner({ testCases }) {
       // so the execution reads like a live trace. A real backend could stream it.
       const result = await runTest(selectedId)
       setRun(result)
+      if (!result.timeline || result.timeline.length === 0) {
+        setPhase('done')
+        return
+      }
       setVisible(1)
       let shown = 1
       timer.current = setInterval(() => {

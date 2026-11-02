@@ -65,7 +65,7 @@ export default function AgentForm() {
     const result = await testAgentConnection({ endpoint: form.endpoint.trim() })
     setConnection(
       result.ok
-        ? { status: 'ok', message: `${result.message} (${result.latencyMs} ms, mock)` }
+        ? { status: 'ok', message: `${result.message} (${result.latencyMs} ms)` }
         : { status: 'error', message: result.message },
     )
   }
@@ -74,13 +74,22 @@ export default function AgentForm() {
     e.preventDefault()
     if (!validate()) return
     setSaving(true)
-    await createAgent({
-      ...form,
-      name: form.name.trim(),
-      endpoint: form.endpoint.trim(),
-      connectionVerified: connection?.status === 'ok',
-    })
-    navigate('/agents', { state: { flash: `Agent "${form.name.trim()}" saved.` } })
+    try {
+      await createAgent({
+        ...form,
+        name: form.name.trim(),
+        endpoint: form.endpoint.trim(),
+        connectionVerified: connection?.status === 'ok',
+      })
+      navigate('/agents', { state: { flash: `Agent "${form.name.trim()}" saved.` } })
+    } catch (err) {
+      setErrors((prev) => ({
+        ...prev,
+        endpoint: err.response?.data?.error || err.message,
+      }))
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (

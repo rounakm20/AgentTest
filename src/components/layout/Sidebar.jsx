@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom'
-import { Bot, ClipboardCheck, ListChecks, LayoutDashboard, Play } from 'lucide-react'
+import { Bot, ClipboardCheck, ListChecks, LayoutDashboard, Play, FileText, LogOut, User } from 'lucide-react'
+import { useAuth } from '../../context/AuthContext.jsx'
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -7,6 +8,7 @@ const NAV = [
   { to: '/test-cases', label: 'Test cases', icon: ListChecks },
   { to: '/run', label: 'Run test', icon: Play },
   { to: '/results', label: 'Results', icon: ClipboardCheck },
+  { to: '/reports', label: 'Reports', icon: FileText },
 ]
 
 export function Brand() {
@@ -23,6 +25,8 @@ export function Brand() {
 }
 
 export default function Sidebar() {
+  const { user, logout } = useAuth()
+
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-14 items-center px-5">
@@ -50,8 +54,34 @@ export default function Sidebar() {
           ))}
         </ul>
       </nav>
-      <p className="border-t border-neutral-200 px-5 py-4 text-xs leading-relaxed text-neutral-500">
-        Prototype build. All data is mock and resets when the page reloads.
+
+      {user && (
+        <div className="border-t border-neutral-200 p-3">
+          <div className="flex items-center justify-between rounded-lg bg-neutral-100/80 px-3 py-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-neutral-300 text-xs font-semibold text-neutral-800">
+                {user.name?.[0]?.toUpperCase() || 'U'}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-medium text-neutral-900">{user.name}</p>
+                <p className="truncate text-[10px] text-neutral-500">{user.email}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={logout}
+              title="Sign out"
+              aria-label="Sign out"
+              className="rounded p-1 text-neutral-500 hover:bg-neutral-200 hover:text-neutral-800"
+            >
+              <LogOut className="size-3.5" aria-hidden />
+            </button>
+          </div>
+        </div>
+      )}
+
+      <p className="border-t border-neutral-200 px-5 py-3 text-[11px] leading-relaxed text-neutral-500">
+        AgentTest Platform v1.0. Connected to MongoDB.
       </p>
     </div>
   )

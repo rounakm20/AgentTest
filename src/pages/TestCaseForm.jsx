@@ -49,17 +49,23 @@ function Form({ agents }) {
     setErrors(next)
     if (Object.keys(next).length) return
 
-    setSaving(true)
-    await createTestCase({
-      name: form.name.trim(),
-      agentId: form.agentId,
-      category: form.category,
-      userInput: form.userInput.trim(),
-      expectedActions: splitLines(form.expectedActions),
-      expectedResult: form.expectedResult.trim(),
-      policyRules: splitLines(form.policyRules),
-    })
-    navigate('/test-cases', { state: { flash: `Test case "${form.name.trim()}" saved.` } })
+    try {
+      setSaving(true)
+      await createTestCase({
+        name: form.name.trim(),
+        agentId: form.agentId,
+        category: form.category,
+        userInput: form.userInput.trim(),
+        expectedActions: splitLines(form.expectedActions),
+        expectedResult: form.expectedResult.trim(),
+        policyRules: splitLines(form.policyRules),
+      })
+      navigate('/test-cases', { state: { flash: `Test case "${form.name.trim()}" saved.` } })
+    } catch (err) {
+      setErrors((prev) => ({ ...prev, name: err.response?.data?.error || err.message }))
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
